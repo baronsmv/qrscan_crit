@@ -1,0 +1,15 @@
+channels
+channels_redis
+django
+msal
+opencv-python
+pillow
+pyserial
+pyyaml
+qrcode
+redis
+requests
+uvicorn[standard]
+whitenoise
+
+keyboard

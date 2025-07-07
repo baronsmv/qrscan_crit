@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/css/countdown.css' %}">
+</head>
+<body>
+
+<div id="main-container">
+  <div id="left-panel">
+    <div id="mensaje-superior" class="mensaje_superior">{{ mensaje_superior }}</div>
+    <div id="countdown" class="number">{{ numero_inicial }}</div>
+    <img id="qr-code" alt="Código QR" style="display: none;">
+    <div id="final-message" class="message">{{ mensaje_final }}</div>
+  </div>
+
+  <div id="right-panel">
+    <div id="video-container">
+      <video id="webcam" autoplay playsinline muted></video>
+      <img id="photo-preview" alt="Foto tomada" style="display: none;">
+      <canvas id="snapshot" style="display: none;"></canvas>
+      <div id="lottie-player" class="lottie-container" style="display:none;"></div>
+    </div>
+</div>
+
+
+<input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+<script>
+    let count = Number("{{ numero_inicial }}");
+</script>
+
+<!-- Bibliotecas externas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+
+<!-- Sonido -->
+<audio id="sound" src="{% static 'core/audio/celebration.mp3' %}" preload="auto"></audio>
+
+<script src="{% static 'core/js/countdown.js' %}"></script>
+
+</body>
+</html>
