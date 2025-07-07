@@ -1,24 +1,12 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
-}
-
-body {
+body.welcome-page {
   background: linear-gradient(270deg, #4b0082, #8a2be2, #1e90ff, #6a0dad, #4b0082);
   background-size: 600% 600%;
   animation: gradientAnim 25s ease infinite;
-  color: white;
   font-family: 'Myriad Pro', sans-serif;
+  color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-@keyframes gradientAnim {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
 }
 
 .main-container {
@@ -33,17 +21,20 @@ body {
 }
 
 /* Mensajes */
-.superior-message, .inferior-message {
+.superior-message,
+.inferior-message {
   margin-bottom: 3vh;
   color: #fff;
   text-shadow: 2px 2px 5px rgba(0,0,0,0.6);
 }
 
-.superior-message.hidden, .inferior-message.hidden {
+.superior-message.hidden,
+.inferior-message.hidden {
   visibility: hidden;
   opacity: 0;
 }
 
+/* Tamaños de fuente específicos */
 .superior-message {
   font-size: 6vw;
 }

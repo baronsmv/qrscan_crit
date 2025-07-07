@@ -1,30 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>{{ title }}</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'core/css/welcome.css' %}">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
-</head>
-<body>
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body_class %}welcome-page{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/welcome.css' %}">
+{% endblock %}
+
+{% block content %}
 <div class="main-container">
     <h1 class="superior-message hidden">{{ superior_message }}</h1>
 
     <div id="counter" class="digit-container">
         {% for digit in restantes %}
-        {% if digit == "," %}
-        <div class="digit comma">{{ digit }}</div>
-        {% else %}
-        <div class="digit">{{ digit }}</div>
-        {% endif %}
+        <div class="digit{% if digit == ',' %} comma{% endif %}">{{ digit }}</div>
         {% endfor %}
     </div>
 
     <h1 class="inferior-message hidden">{{ inferior_message }}</h1>
 </div>
+{% endblock %}
 
+{% block scripts %}
 <script src="{% static 'core/js/welcome.js' %}" defer></script>
-</body>
-</html>
+{% endblock %}

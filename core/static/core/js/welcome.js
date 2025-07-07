@@ -2,8 +2,9 @@ const ws = new WebSocket("ws://localhost:8000/ws/boton/");
 const counterContainer = document.getElementById('counter');
 const superiorMessage = document.querySelector('.superior-message');
 const inferiorMessage = document.querySelector('.inferior-message');
+const mainContainer = document.querySelector('.main-container');
 
-// Mostrar mensajes (quita clase hidden y anima con GSAP)
+// Mostrar mensajes con animación GSAP
 function animateMessages() {
   [superiorMessage, inferiorMessage].forEach((el, i) => {
     if (el.classList.contains('hidden')) el.classList.remove('hidden');
@@ -14,7 +15,7 @@ function animateMessages() {
   });
 }
 
-// Animar dígitos iniciales o nuevos
+// Animar dígitos
 function animateDigits(staggerDelay = 0.15) {
   const digits = counterContainer.querySelectorAll('.digit');
   gsap.fromTo(digits,
@@ -36,7 +37,6 @@ function jumpDigitsWaveOnce() {
   return tl;
 }
 
-// Al cargar DOM
 document.addEventListener('DOMContentLoaded', () => {
   animateMessages();
   animateDigits();
@@ -47,9 +47,19 @@ document.addEventListener('DOMContentLoaded', () => {
       jumpDigitsWaveOnce();
     }, 10000);
   }, 10000);
+
+  // TEST: Transición automática después de 5s
+  setTimeout(() => {
+    updateCounter("1,999");
+    setTimeout(() => {
+      transitionTo(URLS.cuentaRegresiva);
+    }, 2000);
+  }, 5000);
+
 });
 
-// Actualiza contador y anima
+
+// Actualiza el contador y anima los dígitos
 function updateCounter(restantes) {
   const strRestantes = restantes.toString().padStart(3, '0');
   counterContainer.innerHTML = '';
@@ -64,19 +74,20 @@ function updateCounter(restantes) {
   animateDigits(0.3);
 }
 
-// WebSocket recibe mensaje
 ws.onmessage = function(event) {
   const data = JSON.parse(event.data);
   updateCounter(data.restantes);
 
   setTimeout(() => {
-    gsap.to(".main-container", {
+    // Primero animamos la salida del main container
+    gsap.to(mainContainer, {
       x: "-100vw",
       opacity: 0,
       duration: 0.6,
       ease: "power2.in",
       onComplete: () => {
-        window.location.href = "{% url 'cuenta_regresiva' %}";
+        // Luego llamamos a la función del overlay para el fade y redirigir
+        transitionTo("{% url 'cuenta_regresiva' %}");
       }
     });
   }, 2000);

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>{% block title %}Mi app{% endblock %}</title>
+    {% load static %}
+
+    <!-- Estilos específicos -->
+    {% block styles %}
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    {% endblock %}
+
+    <!-- Bibliotecas JS globales -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+    {% block head_scripts %}
+    <script>
+        const URLS = {
+          cuentaRegresiva: "{% url 'cuenta_regresiva' %}",
+          bienvenida: "{% url 'bienvenida' %}",
+        };
+    </script>
+    {% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<!-- Superposición de transición (visible al navegar entre páginas) -->
+<div class="transition-overlay"></div>
+
+{% block content %}{% endblock %}
+
+<!-- Script de transición global -->
+<script src="{% static 'core/js/base.js' %}"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

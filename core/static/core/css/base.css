@@ -1,0 +1,78 @@
+/* Reset y estructura */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: sans-serif;
+}
+
+/* Fondo animado — cada página puede sobreescribir este con otra clase */
+body {
+  background-size: 600% 600%;
+  animation: gradientAnim 20s ease infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+}
+
+/* Fondo animado: keyframes compartidos */
+@keyframes gradientAnim {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Elementos centrados y flexibles */
+.main-container,
+#main-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Texto oculto con transición */
+.hidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+/* Básico para texto sombreado */
+.superior-message,
+.inferior-message,
+.mensaje_superior,
+.message {
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* Común a contadores */
+.number,
+.digit {
+  user-select: none;
+  line-height: 1;
+}
+
+/* Para la transición de fondos */
+.transition-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(90deg, #4b0082, #a267b0, #ffccff);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 1000;
+}
+
+.transition-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
