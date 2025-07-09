@@ -194,7 +194,11 @@ window.addEventListener("load", () => {
 
       // Celebración
       // confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
-      sound.play();
+      if (sound && typeof sound.play === 'function') {
+        sound.play();
+      } else {
+        console.warn("Elemento audio 'sound' no encontrado o no es reproducible");
+      }
 
       // Toma la foto
       tomarFoto(video, canvas);
