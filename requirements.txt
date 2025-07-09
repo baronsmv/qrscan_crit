@@ -11,5 +11,3 @@ redis
 requests
 uvicorn[standard]
 whitenoise
-
-keyboard

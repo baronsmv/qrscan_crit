@@ -81,8 +81,10 @@ def guardar_foto(request):
 
             """file_id = drive.subir_archivo(file_path, token, config.onedrive_cfg)
             url = drive.generar_link_archivo(file_id, token, config.onedrive_cfg)"""
+            url = "https://www.google.com/"
+
             try:
-                drive.generar_qr("https://www.google.com/", qr_path)
+                drive.generar_qr(url, qr_path)
             except Exception as qr_error:
                 print("ERROR al generar QR:", qr_error)
                 return JsonResponse(
