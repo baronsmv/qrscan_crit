@@ -1,184 +1,156 @@
-/**
- * Obtiene el token CSRF desde el formulario, requerido por Django.
- */
-function getCSRFToken() {
-  const tokenInput = document.querySelector('[name=csrfmiddlewaretoken]');
-  return tokenInput ? tokenInput.value : '';
-}
+let lottieAnim = null;
 
-/**
- * Muestra la animación dado por Lottie.
- */
-function mostrarLottie() {
+/** Obtiene el token CSRF desde el formulario (Django) */
+const getCSRFToken = () =>
+  document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+
+/** Muestra la animación de celebración (Lottie) */
+const mostrarLottie = () => {
   if (!lottieAnim) return;
-  const lottieContainer = document.getElementById("lottie-player");
-  lottieContainer.style.display = "block";
+  const container = document.getElementById("lottie-player");
+  container.style.display = "block";
   lottieAnim.goToAndPlay(0, true);
-  setTimeout(() => {
-    lottieContainer.style.display = "none";
-  }, 4000);
-}
+  setTimeout(() => (container.style.display = "none"), 4000);
+};
 
-
-/**
- * Envía una imagen base64 al servidor Django para guardarla.
- * @param {string} dataURL - La imagen en formato base64.
- * @returns {Promise<string>} - Nombre de archivo guardado en el servidor.
- */
-async function enviarFotoAlServidor(dataURL) {
+/** Envía imagen base64 al servidor y retorna rutas de imagen/QR */
+const enviarFotoAlServidor = async (dataURL) => {
   try {
-    const response = await fetch("/guardar-foto/", {
+    const res = await fetch("/guardar-foto/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-CSRFToken": getCSRFToken(),
       },
-      body: JSON.stringify({ image: dataURL })
+      body: JSON.stringify({ image: dataURL }),
     });
 
-    const data = await response.json();
+    const data = await res.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "Error desconocido");
-    }
-
-    return {
-      "image_path": data.image_path,
-      "qr_path": data.qr_path,
-    };
-  } catch (error) {
-    console.error("Error al guardar la imagen:", error);
+    if (!res.ok) throw new Error(data.error || "Error desconocido");
+    return { image_path: data.image_path, qr_path: data.qr_path };
+  } catch (err) {
+    console.error("Error al guardar la imagen:", err);
     return null;
   }
-}
+};
 
-/**
- * Toma una foto desde el elemento <video>, la muestra en <img>,
- * aplica transiciones y la envía al servidor.
- * @param {HTMLVideoElement} video
- * @param {HTMLCanvasElement} canvas
- */
-async function tomarFoto(video, canvas) {
-  const context = canvas.getContext("2d");
+/** Aplica animación al mensaje superior */
+const animarMensajeSuperior = (texto) => {
+  const mensaje = document.getElementById("mensaje-superior");
+  if (!mensaje) return;
+
+  gsap.to(mensaje, {
+    opacity: 0,
+    y: -20,
+    duration: 0.3,
+    onComplete: () => {
+      mensaje.innerText = texto;
+      gsap.fromTo(
+        mensaje,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "bounce.out" }
+      );
+    },
+  });
+};
+
+/** Toma foto del video, muestra imagen, envía al servidor y muestra resultados */
+const tomarFoto = async (video, canvas) => {
+  const ctx = canvas.getContext("2d");
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
-  context.drawImage(video, 0, 0, canvas.width, canvas.height);
-  const dataURL = canvas.toDataURL("image/png");
+  ctx.drawImage(video, 0, 0);
 
+  const dataURL = canvas.toDataURL("image/png");
   const photoPreview = document.getElementById("photo-preview");
   const qrCode = document.getElementById("qr-code");
 
-  // Cambiar mensaje superior
-  const mensajeSuperior = document.getElementById("mensaje-superior");
-  if (mensajeSuperior) {
-    // Animación de salida
-    gsap.to(mensajeSuperior, {
-      opacity: 0,
-      y: -20,
-      duration: 0.3,
-      onComplete: () => {
-        // Cambiar el texto
-        mensajeSuperior.innerText = "📸 ¡Aquí está tu foto!";
+  animarMensajeSuperior("📸 ¡Aquí está tu foto!");
 
-        // Animación de entrada
-        gsap.fromTo(mensajeSuperior,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.5, ease: "bounce.out" }
-        );
-      }
-    });
-  }
-
-
-  // Transición de video a imagen
+  // Transición
+  Object.assign(photoPreview.style, {
+    pointerEvents: "auto",
+    display: "block",
+    opacity: 0,
+  });
   photoPreview.src = dataURL;
-  photoPreview.style.pointerEvents = "auto";
-  photoPreview.style.opacity = 0;
-  photoPreview.style.display = "block";
-  photoPreview.offsetHeight; // Fuerza reflow
+  photoPreview.offsetHeight; // Forzar reflow
   photoPreview.style.opacity = 1;
   video.style.opacity = 0;
 
   mostrarLottie();
+  setTimeout(() => (video.style.display = "none"), 800);
 
-  setTimeout(() => {
-    video.style.display = "none";
-  }, 800);
-
-  // Guardar imagen en el servidor y actualizar vista si se guarda correctamente
   const data = await enviarFotoAlServidor(dataURL);
+  if (!data) return;
+
   if (data.image_path) {
     photoPreview.src = `/media/fotos/${data.image_path}`;
     console.log("Imagen guardada como:", data.image_path);
   }
+
   if (data.qr_path) {
     qrCode.src = `/media/fotos/${data.qr_path}`;
     qrCode.style.display = "block";
-    gsap.fromTo("#qr-code",
+    gsap.fromTo(
+      "#qr-code",
       { opacity: 0, scale: 0.8 },
       { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.7)" }
     );
   }
-}
+};
 
-/**
- * Muestra el número restante con animación.
- * @param {number} count
- */
-function mostrarCuentaRegresiva(count) {
-  const countdown = document.getElementById('countdown');
+/** Muestra la cuenta regresiva con animación */
+const mostrarCuentaRegresiva = (count) => {
+  const countdown = document.getElementById("countdown");
   countdown.innerText = count;
-  gsap.fromTo("#countdown",
+  gsap.fromTo(
+    countdown,
     { scale: 0.5, opacity: 0 },
     { scale: 1.4, opacity: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }
   );
-}
+};
 
-let lottieAnim = null;
-
-/**
- * Inicializa cámara, cuenta regresiva, animaciones y eventos.
- */
+/** Evento principal: inicialización al cargar la página */
 window.addEventListener("load", () => {
-  const countdown = document.getElementById('countdown');
-  const finalMessage = document.getElementById('final-message');
-  const sound = document.getElementById('sound');
-  const lottieContainer = document.getElementById('lottie-player');
+  const countdown = document.getElementById("countdown");
+  const finalMessage = document.getElementById("final-message");
+  const sound = document.getElementById("sound");
   const video = document.getElementById("webcam");
   const canvas = document.getElementById("snapshot");
+  const lottieContainer = document.getElementById("lottie-player");
 
-  // Inicia la cámara
-  navigator.mediaDevices.getUserMedia({
-    video: {
-      width: { ideal: 1920 },
-      height: { ideal: 1080 },
-      facingMode: "user"  // o "environment" para cámara trasera en móviles
-    }
-  })
-  .then(stream => {
-    video.srcObject = stream;
-  })
-  .catch(err => console.error("No se pudo acceder a la cámara:", err));
+  // Iniciar cámara
+  navigator.mediaDevices
+    .getUserMedia({
+      video: {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        facingMode: "user",
+      },
+    })
+    .then((stream) => (video.srcObject = stream))
+    .catch((err) => console.error("No se pudo acceder a la cámara:", err));
 
-  // Inicializa animación Lottie si está disponible
+  // Inicializar animación Lottie
   if (typeof lottie !== "undefined") {
     lottieAnim = lottie.loadAnimation({
       container: lottieContainer,
-      renderer: 'svg',
+      renderer: "svg",
       loop: false,
       autoplay: false,
-      path: '/static/core/animations/celebration.json',
+      path: "/static/core/animations/celebration.json",
     });
   } else {
     console.warn("Lottie no está definido");
   }
 
+  // Cuenta regresiva y disparo
   mostrarCuentaRegresiva(count);
 
-  // Inicia la cuenta regresiva
   const interval = setInterval(() => {
     count--;
-
     if (count > 0) {
       mostrarCuentaRegresiva(count);
     } else {
@@ -186,38 +158,35 @@ window.addEventListener("load", () => {
       countdown.style.display = "none";
       finalMessage.style.opacity = 1;
 
-      // Mensaje final con animación
-      gsap.fromTo("#final-message",
+      gsap.fromTo(
+        "#final-message",
         { y: 100, opacity: 0 },
         { y: 0, opacity: 1, duration: 1.2, ease: "bounce.out" }
       );
 
-      // Celebración
-      // confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
-      if (sound && typeof sound.play === 'function') {
+      if (sound?.play) {
         sound.play();
       } else {
-        console.warn("Elemento audio 'sound' no encontrado o no es reproducible");
+        console.warn("Sonido no disponible");
       }
 
-      // Toma la foto
       tomarFoto(video, canvas);
     }
   }, 1000);
 
-  // Transición de entrada desde la derecha
-  gsap.fromTo("#main-container",
+  // Animaciones de entrada
+  gsap.fromTo(
+    "#main-container",
     { x: "100vw", opacity: 0 },
     { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" }
   );
 
-  // Animar elementos individuales
   gsap.from("#mensaje-superior", {
     y: -30,
     opacity: 0,
     duration: 0.6,
     ease: "bounce.out",
-    delay: 0.3
+    delay: 0.3,
   });
 
   gsap.from("#video-container", {
@@ -225,6 +194,6 @@ window.addEventListener("load", () => {
     opacity: 0,
     duration: 0.6,
     ease: "power4.out",
-    delay: 0.9
+    delay: 0.9,
   });
 });
