@@ -1,129 +1,90 @@
-from os import path
-from typing import Dict
+import os
 
 import qrcode
-import requests
-from msal import ConfidentialClientApplication
+from django.conf import settings
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build, Resource
+from googleapiclient.http import MediaFileUpload
+
+from utils.logger import get_logger
+
+logger = get_logger("drive_uploader")
+
+SCOPES = ["https://www.googleapis.com/auth/drive.file"]
+
+cred_path = settings.GOOGLE_DRIVE_CREDENTIALS
+token_path = settings.GOOGLE_DRIVE_TOKEN
 
 
-def obtener_token(config: Dict[str, object]) -> str:
+def autenticar_drive() -> Resource:
     """
-    Autentica con Microsoft Graph API usando MSAL y retorna el token de acceso.
-
-    Args:
-        config (Dict[str, object]): Diccionario de configuración con credenciales.
+    Autentica con Google Drive usando OAuth 2.0.
 
     Returns:
-        str: Token de acceso válido.
-
-    Raises:
-        Exception: Si no se puede obtener el token.
+        googleapiclient.discovery.Resource: Cliente autenticado de la API de Google Drive.
     """
-    app = ConfidentialClientApplication(
-        client_id=str(config["client_id"]),
-        authority=f"{config['authority_base']}/{config['tenant_id']}",
-        client_credential=config["client_secret"],
-    )
-    result = app.acquire_token_for_client(scopes=config["scopes"])  # type: ignore
-    if "access_token" not in result:
-        raise Exception(f"Error al obtener token: {result.get('error_description')}")
-    return result["access_token"]  # type: ignore
+    creds = None
+
+    if token_path.exists():
+        creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+            print("♻️ Access token renovado automáticamente")
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(str(cred_path), SCOPES)
+            creds = flow.run_local_server(port=0)
+
+        with open(token_path, "w") as f:
+            f.write(creds.to_json())
+            print(f"✅ Token guardado: {token_path}")
+
+    return build("drive", "v3", credentials=creds)
 
 
-def subir_archivo(file_path: str, access_token: str, config: Dict[str, object]) -> str:
+def subir_archivo(service: Resource, file_path: str) -> str:
     """
-    Sube un archivo a OneDrive en la carpeta raíz del usuario.
+    Sube un archivo a Google Drive y genera un enlace compartido.
 
     Args:
-        file_path (str): Ruta local del archivo a subir.
-        access_token (str): Token de acceso de Graph API.
-        config (Dict[str, object]): Configuración global de la aplicación.
+        service (Resource): Cliente autenticado de Google Drive.
+        file_path (str): Ruta del archivo local.
 
     Returns:
-        str: ID del archivo subido en OneDrive.
-
-    Raises:
-        Exception: Si ocurre un error durante la subida.
+        str: URL del archivo subido en Google Drive.
     """
-    file_name = path.basename(file_path)
-    upload_url = f"{config['graph_base_url']}/me/drive/root:/{file_name}:/content"
+    file_name = os.path.basename(file_path)
+    media = MediaFileUpload(file_path, resumable=True)
+    meta = {"name": file_name}
+    resultado = (
+        service.files().create(body=meta, media_body=media, fields="id").execute()
+    )
+    file_id = resultado.get("id")
 
-    with open(file_path, "rb") as file_data:
-        response = requests.put(
-            upload_url,
-            headers={"Authorization": f"Bearer {access_token}"},
-            data=file_data,
-        )
+    service.permissions().create(
+        fileId=file_id, body={"type": "anyone", "role": "reader"}
+    ).execute()
 
-    if response.status_code in [200, 201]:
-        print(f"✅ Archivo '{file_name}' subido correctamente.")
-        return response.json()["id"]
-    else:
-        raise Exception(
-            f"❌ Error al subir archivo: {response.status_code} - {response.text}"
-        )
+    url = f"https://drive.google.com/file/d/{file_id}/view?usp=sharing"
+    print(f"✅ Subido: {file_name}")
+    print(f"🔗 Enlace: {url}")
+    return url
 
 
-def generar_link_archivo(
-    file_id: str,
-    access_token: str,
-    config: Dict[str, object],
-    tipo: str = "view",
-    alcance: str = "anonymous",
-) -> str:
+def generar_qr(url: str, output_path: str) -> None:
     """
-    Genera un enlace compartido para un archivo en OneDrive.
+    Genera un código QR para un enlace y lo guarda como imagen.
 
     Args:
-        file_id (str): ID del archivo en OneDrive.
-        access_token (str): Token de acceso de Graph API.
-        config (Dict[str, object]): Configuración global de la aplicación.
-        tipo (str, optional): Tipo de permiso ('view' o 'edit'). Defaults to 'view'.
-        alcance (str, optional): Alcance del link ('anonymous' o 'organization'). Defaults to 'anonymous'.
-
-    Returns:
-        str: URL del enlace compartido.
-
-    Raises:
-        Exception: Si no se puede generar el enlace.
+        url (str): URL a codificar en el QR.
+        output_path (str): Ruta donde guardar la imagen QR.
     """
-    share_url = f"{config['graph_base_url']}/me/drive/items/{file_id}/createLink"
-    payload = {"type": tipo, "scope": alcance}
-    response = requests.post(
-        share_url,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json",
-        },
-        json=payload,
-    )
-
-    if response.status_code == 200:
-        url = response.json()["link"]["webUrl"]
-        print(f"🔗 Link generado: {url}")
-        return url
-    else:
-        raise Exception(
-            f"❌ Error al generar link: {response.status_code} - {response.text}"
-        )
-
-
-def generar_qr(url: str, qr_path: str) -> None:
-    """
-    Genera un código QR de acuerdo a un enlace web.
-
-    Args:
-        url (str): URL del enlace compartido.
-        qr_path (str): Ruta local del código QR.
-    """
-    qr = qrcode.QRCode(
-        version=1,  # controla la cantidad de datos (1 a 40)
-        error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=20,  # tamaño de cada cuadrado
-        border=4,  # grosor del borde blanco
-    )
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H)
     qr.add_data(url)
     qr.make(fit=True)
-
     img = qr.make_image(fill_color="black", back_color="white")
-    img.save(qr_path)
+    img.save(output_path)
+    print(f"📷 QR guardado: {output_path}")

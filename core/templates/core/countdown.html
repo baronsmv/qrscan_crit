@@ -6,39 +6,40 @@
 {% block body_class %}countdown-page{% endblock %}
 
 {% block styles %}
-<link rel="stylesheet" href="{% static 'core/css/base.css' %}">
-<link rel="stylesheet" href="{% static 'core/css/countdown.css' %}">
+<link href="{% static 'core/css/base.css' %}" rel="stylesheet">
+<link href="{% static 'core/css/countdown.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
 <div id="main-container">
     <div id="left-panel">
-        <div id="mensaje-superior" class="mensaje_superior">{{ mensaje_superior }}</div>
-        <div id="countdown" class="number">{{ numero_inicial }}</div>
-        <img id="qr-code" alt="Código QR" style="display: none;">
-        <div id="final-message" class="message">{{ mensaje_final }}</div>
+        <div class="mensaje_superior" id="mensaje-superior">{{ mensaje_superior }}</div>
+        <div class="number" id="countdown">{{ numero_inicial }}</div>
+        <img alt="Código QR" id="qr-code" style="display: none;">
+        <div class="message" id="final-message">{{ mensaje_final }}</div>
+        <div id="countdown-small"></div>
     </div>
 
     <div id="right-panel">
         <div id="video-container">
-            <video id="webcam" autoplay playsinline muted></video>
-            <img id="photo-preview" alt="Foto tomada" style="display: none;">
+            <video autoplay id="webcam" muted playsinline></video>
+            <img alt="Foto tomada" id="photo-preview" src="" style="display: none;">
             <canvas id="snapshot" style="display: none;"></canvas>
-            <div id="lottie-player" class="lottie-container" style="display:none;"></div>
+            <div class="lottie-container" id="lottie-player" style="display:none;"></div>
         </div>
     </div>
 
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <input name="csrfmiddlewaretoken" type="hidden" value="{{ csrf_token }}">
 </div>
 {% endblock %}
 
 {% block head_scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js" defer></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script>
     let count = Number("{{ numero_inicial }}");
 </script>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'core/js/countdown.js' %}" defer></script>
+<script defer src="{% static 'core/js/countdown.js' %}"></script>
 {% endblock %}

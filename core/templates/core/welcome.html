@@ -6,15 +6,15 @@
 {% block body_class %}welcome-page{% endblock %}
 
 {% block styles %}
-<link rel="stylesheet" href="{% static 'core/css/base.css' %}">
-<link rel="stylesheet" href="{% static 'core/css/welcome.css' %}">
+<link href="{% static 'core/css/base.css' %}" rel="stylesheet">
+<link href="{% static 'core/css/welcome.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
 <div class="main-container">
     <h1 class="superior-message hidden">{{ superior_message }}</h1>
 
-    <div id="counter" class="digit-container">
+    <div class="digit-container" id="counter">
         {% for digit in restantes %}
         <div class="digit{% if digit == ',' %} comma{% endif %}">{{ digit }}</div>
         {% endfor %}
@@ -25,5 +25,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'core/js/welcome.js' %}" defer></script>
+<script defer src="{% static 'core/js/welcome.js' %}"></script>
 {% endblock %}

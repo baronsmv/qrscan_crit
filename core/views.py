@@ -14,7 +14,7 @@ from utils.logger import get_logger
 
 logger = get_logger("views")
 
-# token = drive.obtener_token(config.onedrive_cfg)
+service = drive.autenticar_drive()
 
 
 def bienvenida(request):
@@ -109,11 +109,7 @@ def guardar_foto(request):
 
         logger.info(f"Imagen guardada en: {image_path}")
 
-        # file_id = drive.subir_archivo(file_path, token, config.onedrive_cfg)
-        # url = drive.generar_link_archivo(file_id, token, config.onedrive_cfg)
-
-        # Simulamos generación de QR con URL ficticia
-        url = "https://www.google.com/"
+        url = drive.subir_archivo(service, image_path)
 
         try:
             drive.generar_qr(url, qr_path)

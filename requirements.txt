@@ -1,7 +1,9 @@
 channels
 channels_redis
 django
-msal
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
 opencv-python
 pillow
 pyserial

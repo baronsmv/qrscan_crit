@@ -2,27 +2,21 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>{% block title %}Mi app{% endblock %}</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>{% block title %}{% endblock %}</title>
     {% load static %}
 
     <!-- Estilos específicos -->
     {% block styles %}
-    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+    <link href="{% static 'core/css/base.css' %}" rel="stylesheet">
     {% endblock %}
 
     <!-- Bibliotecas JS globales -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
-    {% block head_scripts %}
-    <script>
-        const URLS = {
-          cuentaRegresiva: "{% url 'cuenta_regresiva' %}",
-          bienvenida: "{% url 'bienvenida' %}",
-        };
-    </script>
-    {% endblock %}
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    {% block head_scripts %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+
 <!-- Superposición de transición (visible al navegar entre páginas) -->
 <div class="transition-overlay"></div>
 
@@ -30,6 +24,13 @@
 
 <!-- Script de transición global -->
 <script src="{% static 'core/js/base.js' %}"></script>
+
+<script>
+    const URLS = {
+        cuentaRegresiva: "{% url 'cuenta_regresiva' %}",
+        bienvenida: "{% url 'bienvenida' %}",
+    };
+</script>
 
 {% block scripts %}{% endblock %}
 </body>

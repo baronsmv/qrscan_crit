@@ -1,12 +1,3 @@
-"onedrive":
-  "client_id": ""
-  "client_secret": ""
-  "tenant_id": ""
-  "scopes":
-    - "https://graph.microsoft.com/.default"
-  "authority_base": "https://login.microsoftonline.com"
-  "graph_base_url": "https://graph.microsoft.com/v1.0"
-
 "webcam":
   "width": 1920
   "height": 1080
