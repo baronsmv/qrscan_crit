@@ -66,7 +66,7 @@ const tomarFoto = async (video, canvas) => {
     const photoPreview = document.getElementById("photo-preview");
     const qrCode = document.getElementById("qr-code");
 
-    animarMensajeSuperior("📸 ¡Aquí está tu foto!");
+    animarMensajeSuperior(mensajeSuperiorExito);
 
     // Transición
     Object.assign(photoPreview.style, {
@@ -103,7 +103,7 @@ const tomarFoto = async (video, canvas) => {
     // Cuenta regresiva para la redirección
     const countdownSmall = document.getElementById("countdown-small");
     countdownSmall.style.display = "block";
-    mostrarCuentaRegresivaPequena(30);
+    mostrarCuentaRegresivaPequena(tiempoRedireccion);
 };
 
 /** Muestra la cuenta regresiva con animación */
@@ -120,7 +120,7 @@ const mostrarCuentaRegresiva = (count) => {
 /** Muestra una cuenta regresiva pequeña para la redirección */
 const mostrarCuentaRegresivaPequena = (count, callback) => {
     const countdownSmall = document.getElementById("countdown-small");
-    countdownSmall.innerText = `Redirigiendo en ${count}s...`;
+    countdownSmall.innerText = `${mensajeRedireccion} ${count}s...`;
 
     gsap.fromTo(
         countdownSmall,
@@ -130,7 +130,7 @@ const mostrarCuentaRegresivaPequena = (count, callback) => {
 
     const interval = setInterval(() => {
         count--;
-        countdownSmall.innerText = `Redirigiendo en ${count}s...`;
+        countdownSmall.innerText = `${mensajeRedireccion} ${count}s...`;
 
         if (count <= 0) {
             clearInterval(interval);

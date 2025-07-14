@@ -59,3 +59,6 @@ htmlcov/
 docker-compose.override.yml
 *.local.yml
 .env.*
+
+# Token
+**/credentials/token.json

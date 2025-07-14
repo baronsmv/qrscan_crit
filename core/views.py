@@ -59,9 +59,12 @@ def cuenta_regresiva(request):
         "core/countdown.html",
         {
             "title": "¡Cuenta Regresiva!",
-            "mensaje_superior": "¡Prepárate para una foto! ⏰",
             "numero_inicial": 10,
+            "mensaje_superior": "¡Prepárate para una foto! ⏰",
+            "mensaje_superior_exito": "¡Aquí está tu foto! 📸",
             "mensaje_final": "¡Muchas gracias por tu participación!",
+            "tiempo_redireccion": 30,
+            "mensaje_redireccion": "Redirigiendo en",
         },
     )
 

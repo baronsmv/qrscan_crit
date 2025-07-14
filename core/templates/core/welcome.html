@@ -2,9 +2,9 @@
 {% load static %}
 
 {% block title %}{{ title }}{% endblock %}
-
 {% block body_class %}welcome-page{% endblock %}
 
+<!-- Estilo CSS base y de welcome -->
 {% block styles %}
 <link href="{% static 'core/css/base.css' %}" rel="stylesheet">
 <link href="{% static 'core/css/welcome.css' %}" rel="stylesheet">
@@ -13,17 +13,16 @@
 {% block content %}
 <div class="main-container">
     <h1 class="superior-message hidden">{{ superior_message }}</h1>
-
     <div class="digit-container" id="counter">
         {% for digit in restantes %}
         <div class="digit{% if digit == ',' %} comma{% endif %}">{{ digit }}</div>
         {% endfor %}
     </div>
-
     <h1 class="inferior-message hidden">{{ inferior_message }}</h1>
 </div>
 {% endblock %}
 
+<!-- Script JS de welcome -->
 {% block scripts %}
 <script defer src="{% static 'core/js/welcome.js' %}"></script>
 {% endblock %}

@@ -109,9 +109,13 @@ body.countdown-page {
     pointer-events: none;
     border-radius: 1rem;
     user-select: none;
-    display: block;
+    display: none;
     opacity: 0;
     transition: opacity 0.8s ease;
+}
+
+#snapshot {
+    display: none;
 }
 
 #lottie-player {
@@ -132,6 +136,7 @@ body.countdown-page {
 #qr-code {
     width: 25rem;
     height: auto;
+    display: none;
     margin-top: 1rem;
     border-radius: 1rem;
 }

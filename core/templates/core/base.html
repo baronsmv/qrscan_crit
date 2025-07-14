@@ -6,26 +6,27 @@
     <title>{% block title %}{% endblock %}</title>
     {% load static %}
 
-    <!-- Estilos específicos -->
+    <!-- Estilo CSS base -->
     {% block styles %}
     <link href="{% static 'core/css/base.css' %}" rel="stylesheet">
     {% endblock %}
 
-    <!-- Bibliotecas JS globales -->
+    <!-- Biblioteca JS GSAP -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     {% block head_scripts %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 
-<!-- Superposición de transición (visible al navegar entre páginas) -->
+<!-- Superposición de transición entre páginas -->
 <div class="transition-overlay"></div>
 
 {% block content %}{% endblock %}
 
-<!-- Script de transición global -->
+<!-- Script JS base -->
 <script src="{% static 'core/js/base.js' %}"></script>
 
 <script>
+    <!-- Definición de URLS -->
     const URLS = {
         cuentaRegresiva: "{% url 'cuenta_regresiva' %}",
         bienvenida: "{% url 'bienvenida' %}",
