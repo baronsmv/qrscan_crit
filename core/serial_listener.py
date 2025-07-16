@@ -1,13 +1,15 @@
 import os
 import sys
 import time
-from typing import Optional
+from typing import Optional, Dict
 
 import django
 import serial
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from serial.tools import list_ports
+
+from config import config
 
 # Configurar entorno Django
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,11 +23,15 @@ from utils.logger import get_logger
 logger = get_logger("serial_listener")
 
 # Configuración
-BAUDRATE: int = 9600
-SLEEP_TIME: int = 1
-WAIT_TIME: int = 2
-INPUT_TEXT: str = "BOTON: 2"
-SERIAL_KEYWORDS: tuple[str, ...] = ("CH340", "USB", "SERIAL")
+serial_cfg: Dict = config.get("serial", {})
+
+BAUDRATE: int = serial_cfg.get("baudrate", 9600)
+RECONNECTION_TIME: float = serial_cfg.get("tiempo_reconexión", 1)
+WAIT_TIME: float = serial_cfg.get("tiempo_espera", 0.3)
+INPUT_TEXT: str = serial_cfg.get("texto_entrada", "BOTON: 2")
+SERIAL_KEYWORDS: list[str] = serial_cfg.get(
+    "palabras_clave", ["CH340", "USB", "SERIAL"]
+)
 
 channel_layer = get_channel_layer()
 ultimo_tiempo: float = 0  # Control de tiempo entre eventos
@@ -99,7 +105,7 @@ def escuchar_serial() -> None:
                     ser = None
             else:
                 logger.info("Esperando dispositivo serial...")
-                time.sleep(SLEEP_TIME)
+                time.sleep(RECONNECTION_TIME)
                 continue
 
         try:
@@ -114,7 +120,7 @@ def escuchar_serial() -> None:
             if ser:
                 ser.close()
                 ser = None
-            time.sleep(SLEEP_TIME)
+            time.sleep(RECONNECTION_TIME)
 
 
 if __name__ == "__main__":

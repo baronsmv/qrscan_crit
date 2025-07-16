@@ -1,7 +1,7 @@
 {% extends 'core/base.html' %}
 {% load static %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ título }}{% endblock %}
 {% block body_class %}countdown-page{% endblock %}
 
 <!-- Estilo CSS base y de countdown -->
@@ -14,7 +14,7 @@
 <div id="main-container">
     <div id="left-panel">
         <div class="mensaje_superior" id="mensaje-superior">{{ mensaje_superior }}</div>
-        <div class="number" id="countdown">{{ numero_inicial }}</div>
+        <div class="number" id="countdown">{{ número_inicial }}</div>
         <img alt="Código QR" id="qr-code" src="">
         <div class="message" id="final-message">{{ mensaje_final }}</div>
         <div id="countdown-small"></div>
@@ -32,15 +32,20 @@
 {% endblock %}
 
 {% block head_scripts %}
+
 <!-- Biblioteca JS Lottie, necesaria para la animación -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-<!-- Definición del contador, a partir de la variable de Python -->
+
+<!-- Definición de variables desde las de Python -->
 <script>
-    let count = Number("{{ numero_inicial }}");
-    const mensajeSuperiorExito = "{{ mensaje_superior_exito|escapejs }}";
-    const tiempoRedireccion = Number("{{ tiempo_redireccion }}");
-    const mensajeRedireccion = "{{ mensaje_redireccion|escapejs }}";
+    let count = Number("{{ número_inicial }}");
+    const webcamAncho = "{{ webcam_ancho|escapejs }}"
+    const webcamAlto = "{{ webcam_alto|escapejs }}"
+    const mensajeSuperiorExito = "{{ mensaje_superior_éxito|escapejs }}";
+    const tiempoRedireccion = Number("{{ tiempo_redirección }}");
+    const mensajeRedireccion = "{{ mensaje_redirección|escapejs }}";
 </script>
+
 {% endblock %}
 
 <!-- Script JS de countdown -->

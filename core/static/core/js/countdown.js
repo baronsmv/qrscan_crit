@@ -155,8 +155,8 @@ window.addEventListener("load", () => {
     navigator.mediaDevices
         .getUserMedia({
             video: {
-                width: {ideal: 1920},
-                height: {ideal: 1080},
+                width: {ideal: webcamAncho},
+                height: {ideal: webcamAlto},
                 facingMode: "user",
             },
         })

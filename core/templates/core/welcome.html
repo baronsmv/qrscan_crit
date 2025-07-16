@@ -1,7 +1,7 @@
 {% extends 'core/base.html' %}
 {% load static %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ título }}{% endblock %}
 {% block body_class %}welcome-page{% endblock %}
 
 <!-- Estilo CSS base y de welcome -->
@@ -12,13 +12,13 @@
 
 {% block content %}
 <div class="main-container">
-    <h1 class="superior-message hidden">{{ superior_message }}</h1>
+    <h1 class="superior-message hidden">{{ mensaje_superior }}</h1>
     <div class="digit-container" id="counter">
         {% for digit in restantes %}
         <div class="digit{% if digit == ',' %} comma{% endif %}">{{ digit }}</div>
         {% endfor %}
     </div>
-    <h1 class="inferior-message hidden">{{ inferior_message }}</h1>
+    <h1 class="inferior-message hidden">{{ mensaje_inferior }}</h1>
 </div>
 {% endblock %}
 

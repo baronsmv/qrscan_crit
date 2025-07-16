@@ -1,7 +1,31 @@
+"pantalla_bienvenida":
+  "título": "Desboteador"
+  "mensaje_superior": "Botes restantes:"
+  "mensaje_inferior": "Presiona el botón para iniciar."
+
+"cuenta_regresiva":
+  "título": "¡Cuenta Regresiva!"
+  "número_inicial": 10
+  "mensaje_superior": "¡Prepárate para una foto! ⏰"
+  "mensaje_superior_éxito": "¡Aquí está tu foto! 📸"
+  "mensaje_final": "¡Muchas gracias por tu participación!"
+  "tiempo_redirección": 30
+  "mensaje_redirección": "Redirigiendo en"
+
 "webcam":
-  "width": 1920
-  "height": 1080
+  "ancho": 1920
+  "alto": 1080
 
 "rutas":
   "fotos_dir": "fotos"
   "prefijo": "IMG"
+
+"serial":
+  "baudrate": 9600
+  "tiempo_reconexión": 1
+  "tiempo_espera": 45
+  "texto_entrada": "BOTON: 2"
+  "palabras_clave":
+    - "CH340"
+    - "USB"
+    - "SERIAL"

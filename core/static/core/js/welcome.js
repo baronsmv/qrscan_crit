@@ -50,18 +50,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // TEST: Transición automática después de 5s
     setTimeout(() => {
-        updateCounter("1,999");
+        updateCounter("1999");
         setTimeout(() => {
             transitionTo(URLS.cuentaRegresiva);
         }, 2000);
     }, 5000);
-
 });
 
 
 // Actualiza el contador y anima los dígitos
 function updateCounter(restantes) {
-    const strRestantes = restantes.toString().padStart(3, '0');
+    const strRestantes = Number(restantes).toLocaleString('en-US');
     counterContainer.innerHTML = '';
 
     [...strRestantes].forEach(digit => {

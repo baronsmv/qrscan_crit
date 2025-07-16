@@ -3,18 +3,24 @@ import json
 import os
 import uuid
 from datetime import datetime
+from typing import Dict
 
 from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import render
 
 from core import drive
+from core.config import config
 from core.models import Contador
 from utils.logger import get_logger
 
 logger = get_logger("views")
 
 service = drive.autenticar_drive()
+
+welcome_cfg: Dict = config.get("pantalla_bienvenida", {})
+countdown_cfg: Dict = config.get("countdown", {})
+webcam_cfg: Dict = config.get("webcam", {})
 
 
 def bienvenida(request):
@@ -27,10 +33,12 @@ def bienvenida(request):
         request,
         "core/welcome.html",
         {
-            "title": "Desboteador",
-            "superior_message": "Botes restantes:",
+            "título": welcome_cfg.get("título", "Desboteador"),
+            "mensaje_superior": welcome_cfg.get("mensaje_superior", "Botes restantes:"),
             "restantes": f"{contador.restantes:,}",
-            "inferior_message": "Presiona el botón para iniciar.",
+            "mensaje_inferior": welcome_cfg.get(
+                "mensaje_inferior", "Presiona el botón para iniciar."
+            ),
         },
     )
 
@@ -46,7 +54,7 @@ def restar_contador(request):
         logger.info(f"Contador restado: {contador.restantes}")
     else:
         logger.warning("Intento de restar con contador en 0.")
-    return JsonResponse({"restantes": contador.restantes})
+    return JsonResponse({"restantes": f"{contador.restantes}"})
 
 
 def cuenta_regresiva(request):
@@ -58,13 +66,23 @@ def cuenta_regresiva(request):
         request,
         "core/countdown.html",
         {
-            "title": "¡Cuenta Regresiva!",
-            "numero_inicial": 10,
-            "mensaje_superior": "¡Prepárate para una foto! ⏰",
-            "mensaje_superior_exito": "¡Aquí está tu foto! 📸",
-            "mensaje_final": "¡Muchas gracias por tu participación!",
-            "tiempo_redireccion": 30,
-            "mensaje_redireccion": "Redirigiendo en",
+            "título": countdown_cfg.get("título", "¡Cuenta Regresiva!"),
+            "número_inicial": countdown_cfg.get("número_inicial", 10),
+            "mensaje_superior": countdown_cfg.get(
+                "mensaje_superior", "¡Prepárate para una foto! ⏰"
+            ),
+            "webcam_ancho": webcam_cfg.get("ancho", 1920),
+            "webcam_alto": webcam_cfg.get("alto", 1080),
+            "mensaje_superior_éxito": countdown_cfg.get(
+                "mensaje_superior_éxito", "¡Aquí está tu foto! 📸"
+            ),
+            "mensaje_final": countdown_cfg.get(
+                "mensaje_final", "¡Muchas gracias por tu participación!"
+            ),
+            "tiempo_redirección": countdown_cfg.get("tiempo_redirección", 30),
+            "mensaje_redirección": countdown_cfg.get(
+                "mensaje_redirección", "Redirigiendo en"
+            ),
         },
     )
 

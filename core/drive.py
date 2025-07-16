@@ -33,14 +33,14 @@ def autenticar_drive() -> Resource:
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
-            print("♻️ Access token renovado automáticamente")
+            logger.info("♻️ Access token renovado automáticamente")
         else:
             flow = InstalledAppFlow.from_client_secrets_file(str(cred_path), SCOPES)
             creds = flow.run_local_server(port=0)
 
         with open(token_path, "w") as f:
             f.write(creds.to_json())
-            print(f"✅ Token guardado: {token_path}")
+            logger.info(f"✅ Token guardado en: {token_path}")
 
     return build("drive", "v3", credentials=creds)
 
@@ -69,8 +69,8 @@ def subir_archivo(service: Resource, file_path: str) -> str:
     ).execute()
 
     url = f"https://drive.google.com/file/d/{file_id}/view?usp=sharing"
-    print(f"✅ Subido: {file_name}")
-    print(f"🔗 Enlace: {url}")
+    logger.info(f"✅ Subido: {file_name}")
+    logger.info(f"🔗 Enlace: {url}")
     return url
 
 
@@ -87,4 +87,4 @@ def generar_qr(url: str, output_path: str) -> None:
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
     img.save(output_path)
-    print(f"📷 QR guardado: {output_path}")
+    logger.info(f"📷 QR guardado: {output_path}")

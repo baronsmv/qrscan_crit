@@ -33,8 +33,4 @@ if not path.exists(config_file):
     )
 else:
     with open(config_file, "r", encoding="utf-8") as f:
-        config: Dict[str, object] = safe_load(f) or {}
-
-onedrive_cfg = config["onedrive"]
-webcam_cfg = config["webcam"]
-rutas_cfg = config["rutas"]
+        config: Dict[str, Dict] = safe_load(f) or {}
