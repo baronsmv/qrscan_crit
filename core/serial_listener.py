@@ -9,8 +9,6 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from serial.tools import list_ports
 
-from config import config
-
 # Configurar entorno Django
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
@@ -18,6 +16,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "qrscan.settings")
 django.setup()
 
 from core.models import Contador
+from utils.config import config
 from utils.logger import get_logger
 
 logger = get_logger("serial_listener")

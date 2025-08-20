@@ -10,8 +10,8 @@ from django.http import JsonResponse
 from django.shortcuts import render
 
 from core import drive
-from core.config import config
 from core.models import Contador
+from utils.config import config
 from utils.logger import get_logger
 
 logger = get_logger("views")
