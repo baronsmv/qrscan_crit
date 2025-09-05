@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import random
 import uuid
 from datetime import datetime
 from typing import Dict
@@ -12,6 +13,7 @@ from django.shortcuts import render
 from core import drive
 from core.models import Contador
 from utils.config import config
+from utils.image import enmarcar
 from utils.logger import get_logger
 
 logger = get_logger("views")
@@ -127,6 +129,16 @@ def guardar_foto(request):
 
         with open(image_path, "wb") as f:
             f.write(binary_data)
+
+        marco_path = os.path.join(
+            settings.MEDIA_ROOT,
+            "marcos",
+            random.choice(("amarillo", "morado")) + ".png",
+        )
+        enmarcar(
+            image_path=image_path,
+            marco_path=str(marco_path),
+        )
 
         logger.info(f"Imagen guardada en: {image_path}")
 
