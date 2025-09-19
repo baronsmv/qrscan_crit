@@ -2,8 +2,6 @@
 setlocal
 
 echo [INFO] Verificando si Docker está corriendo...
-
-:: Intenta correr un comando docker simple
 docker info >nul 2>&1
 
 if %ERRORLEVEL% neq 0 (
@@ -29,4 +27,10 @@ echo [INFO] Iniciando listener serial en Windows...
 start "Serial Listener" cmd /k python core\serial_listener.py
 
 echo [INFO] Levantando servicios Docker (web + redis)...
-docker compose up --build
+start "Docker Compose" cmd /k docker compose up --build
+
+:: Espera unos segundos a que el servidor Django arranque
+timeout /t 60 >nul
+
+echo [INFO] Abriendo navegador en http://localhost:8000/
+start "" http://localhost:8000/
