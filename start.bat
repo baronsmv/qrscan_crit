@@ -29,8 +29,14 @@ start "Serial Listener" cmd /k python core\serial_listener.py
 echo [INFO] Levantando servicios Docker (web + redis)...
 start "Docker Compose" cmd /k docker compose up --build
 
-:: Espera unos segundos a que el servidor Django arranque
-timeout /t 60 >nul
+:: Esperar a que http://localhost:8000/ esté disponible
+echo [INFO] Esperando a que el servidor esté disponible en http://localhost:8000/ ...
+:wait_server
+curl --silent --head http://localhost:8000/ | find "200 OK" >nul
+if %ERRORLEVEL% neq 0 (
+    timeout /t 2 >nul
+    goto wait_server
+)
 
-echo [INFO] Abriendo navegador en http://localhost:8000/
+echo [INFO] Servidor disponible. Abriendo navegador...
 start "" http://localhost:8000/
