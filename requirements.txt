@@ -6,6 +6,7 @@ google-auth-httplib2
 google-auth-oauthlib
 opencv-python
 pillow
+pygame
 pyserial
 pyyaml
 qrcode

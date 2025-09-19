@@ -1,12 +1,16 @@
 import os
 import sys
 import time
+from pathlib import Path
+from random import choice
+from threading import Thread
 from typing import Optional, Dict
 
 import django
 import serial
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
+from pygame import mixer
 from serial.tools import list_ports
 
 # Configurar entorno Django
@@ -32,8 +36,27 @@ SERIAL_KEYWORDS: list[str] = serial_cfg.get(
     "palabras_clave", ["CH340", "USB", "SERIAL"]
 )
 
+sound_path = Path("BASE_DIR") / "media" / "sounds"
+sound = (
+    sound_path.is_dir() and len(sound_effects := tuple(sound_path.glob("*.ogg"))) > 0
+)
+if sound:
+    try:
+        mixer.init()
+    except Exception as e:
+        print(
+            "No se pudo inicializar el audio, posiblemente no se encuentra el dispositivo de audio:",
+            e,
+        )
+        sound = False
+
+
 channel_layer = get_channel_layer()
 ultimo_tiempo: float = 0  # Control de tiempo entre eventos
+
+
+def reproducir_sonido():
+    mixer.Sound(choice(sound_effects)).play()
 
 
 def detectar_puerto() -> Optional[str]:
@@ -76,6 +99,9 @@ def disparar_evento() -> None:
     if ahora - ultimo_tiempo > WAIT_TIME:
         restantes = decrementar_contador()
         ultimo_tiempo = ahora
+
+        if sound:
+            Thread(target=reproducir_sonido, daemon=True).start()
 
         async_to_sync(channel_layer.group_send)(
             "boton",
