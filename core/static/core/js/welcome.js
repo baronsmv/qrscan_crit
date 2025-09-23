@@ -49,12 +49,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 10000);
 
     // TEST: Transición automática después de 5s
+    /*
     setTimeout(() => {
         updateCounter("1999");
         setTimeout(() => {
             transitionTo(URLS.cuentaRegresiva);
         }, 2000);
     }, 5000);
+    */
 });
 
 
